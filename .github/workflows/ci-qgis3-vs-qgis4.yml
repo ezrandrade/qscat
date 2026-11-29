@@ -38,6 +38,8 @@ jobs:
           - qgis: "3.36.1"
             # draco pinned: QGIS 3.36.1 links libdraco.so.9 (draco 1.5.7)
             extra: "python=3.10 draco=1.5.7"
+          - qgis: "4.2.3"
+            extra: ""
           - qgis: "4.4.0"
             extra: ""
     defaults:
@@ -93,5 +95,10 @@ jobs:
           pattern: results-qgis-*
           merge-multiple: true
 
-      - name: Compare
+      - name: Compare QGIS 3.36.1 vs 4.2.3
+        if: always()
+        run: python3 tests/compare_results.py results-qgis-3.36.1.json results-qgis-4.2.3.json
+
+      - name: Compare QGIS 3.36.1 vs 4.4.0
+        if: always()
         run: python3 tests/compare_results.py results-qgis-3.36.1.json results-qgis-4.4.0.json
