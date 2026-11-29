@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - QGIS 4 (Qt6) support. QSCAT now declares `qgisMaximumVersion=4.99` and keeps working on QGIS 3.22+.
+- CI workflow that runs the tests on QGIS 3.36.1 and 4.4.0 and compares shoreline change, area change and forecasting results on the Aringay dataset.
+
+### Fixed
+
+- `Area Change Tab`: fixed `TypeError: LineString geometry cannot be converted to a multilinestring` on QGIS 4. Newer GEOS versions no longer keep the shoreline split at the transects in `difference()`, so the part between two transects is now extracted explicitly.
 
 ### Changed
 
