@@ -37,6 +37,7 @@ from qscat.core.compat import FieldType
 from qscat.core.constants import Statistic
 from qscat.core.intersections import load_all_years_intersections
 from qscat.core.layer import load_shorelines, load_transects
+from qscat.core.tabs.area_change import polygon as area_polygon
 from qscat.core.tabs.area_change.main import compute_area_change_stats
 from qscat.core.tabs.forecasting import ForecastTimePeriods, GetForecastTask
 from qscat.core.tabs.shoreline_change import (
@@ -250,6 +251,32 @@ def run_pipeline(data_dir, baseline_name):
     }
 
 
+# Equivalence check of get_part_between_first_two_crossings() against the
+# original ``line.difference(cutter).asMultiPolyline()[1]``, wherever GEOS
+# still splits the line at the crossings (QGIS 3).
+DIFFERENCE_CHECK = {"calls": 0, "compared": 0, "max_vertex_diff": 0.0}
+_original_get_part = area_polygon.get_part_between_first_two_crossings
+
+
+def _checked_get_part(line, cutter):
+    part = _original_get_part(line, cutter)
+    DIFFERENCE_CHECK["calls"] += 1
+    divided = line.difference(cutter)
+    if divided.isMultipart() and part:
+        old = divided.asMultiPolyline()
+        if len(old) >= 2:
+            old = old[1]
+            assert len(old) == len(part), "Vertex count differs from difference()[1]"
+            worst = max(
+                max(abs(a.x() - b.x()), abs(a.y() - b.y())) for a, b in zip(old, part)
+            )
+            DIFFERENCE_CHECK["compared"] += 1
+            DIFFERENCE_CHECK["max_vertex_diff"] = max(
+                DIFFERENCE_CHECK["max_vertex_diff"], worst
+            )
+    return part
+
+
 def added_layers(action):
     """Run action() and return the layers it added to the project."""
     before = set(QgsProject.instance().mapLayers())
@@ -294,7 +321,10 @@ def run_area_change(sc, shorelines_layer, nsm_values, nsm_geoms, baseline_name):
     qdw.qfcb_shorelines_date_field.currentField.return_value = "date"
     qdw.cb_enable_report_generation.isChecked.return_value = False
 
-    (area_layer,) = added_layers(lambda: compute_area_change_stats(qdw))
+    with patch.object(
+        area_polygon, "get_part_between_first_two_crossings", _checked_get_part
+    ):
+        (area_layer,) = added_layers(lambda: compute_area_change_stats(qdw))
 
     names = area_layer.fields().names()
     rows = []
@@ -366,6 +396,11 @@ def test_regression_aringay(data_dir):
             assert len(fc["unc_points"]) == 2 * len(fc["distances"])
             assert all(math.isfinite(d) for d in fc["distances"])
         results["baselines"][name] = out
+
+    # Not compared between versions: GEOS splits lines on QGIS 3 only
+    results["difference_check"] = DIFFERENCE_CHECK
+    assert DIFFERENCE_CHECK["max_vertex_diff"] <= 1e-6, DIFFERENCE_CHECK
+    print("difference() equivalence check:", DIFFERENCE_CHECK)
 
     out_path = os.environ.get("QSCAT_RESULTS_OUT")
     if out_path:

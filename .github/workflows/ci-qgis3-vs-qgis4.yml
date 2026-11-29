@@ -63,13 +63,13 @@ jobs:
       - name: QGIS / Qt versions
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -c "from qgis.core import Qgis; from qgis.PyQt.QtCore import QT_VERSION_STR; print('QGIS', Qgis.QGIS_VERSION, '| Qt', QT_VERSION_STR)"
+        run: python -c "from qgis.core import Qgis; from qgis.PyQt.QtCore import QT_VERSION_STR; print('QGIS', Qgis.QGIS_VERSION, '| Qt', QT_VERSION_STR, '| GEOS', Qgis.geosVersion())"
 
       - name: PyTest
         env:
           QT_QPA_PLATFORM: offscreen
           QSCAT_RESULTS_OUT: ${{ github.workspace }}/results-qgis-${{ matrix.qgis }}.json
-        run: pytest -v tests/
+        run: pytest -v -s tests/
 
       - name: Upload regression results
         if: always()
