@@ -1,0 +1,97 @@
+# Runs the test suite on QGIS 3 and QGIS 4, then checks that the numerical
+# results of the Aringay regression (tests/test_regression_aringay.py) are
+# the same on both versions.
+
+name: QGIS 3 vs QGIS 4
+
+on:
+  push:
+    branches: [main, master, staging, qgis4-port]
+    paths:
+      - "qscat/**"
+      - "tests/**"
+      - "data/research/**"
+      - ".github/workflows/ci-qgis3-vs-qgis4.yml"
+  pull_request:
+    paths:
+      - "qscat/**"
+      - "tests/**"
+      - "data/research/**"
+      - ".github/workflows/ci-qgis3-vs-qgis4.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: QGIS ${{ matrix.qgis }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - qgis: "3.36.1"
+            # draco pinned: QGIS 3.36.1 links libdraco.so.9 (draco 1.5.7)
+            extra: "python=3.10 draco=1.5.7"
+          - qgis: "4.4.0"
+            extra: ""
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up QGIS environment
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: qgis
+          create-args: >-
+            qgis=${{ matrix.qgis }}
+            ${{ matrix.extra }}
+            pytest
+          condarc: |
+            channels:
+              - conda-forge
+          cache-environment: true
+
+      - name: QGIS / Qt versions
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -c "from qgis.core import Qgis; from qgis.PyQt.QtCore import QT_VERSION_STR; print('QGIS', Qgis.QGIS_VERSION, '| Qt', QT_VERSION_STR)"
+
+      - name: PyTest
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QSCAT_RESULTS_OUT: ${{ github.workspace }}/results-qgis-${{ matrix.qgis }}.json
+        run: pytest -v tests/
+
+      - name: Upload regression results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-qgis-${{ matrix.qgis }}
+          path: results-qgis-${{ matrix.qgis }}.json
+          if-no-files-found: warn
+
+  compare:
+    name: Compare QGIS 3 and QGIS 4 results
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Download results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-qgis-*
+          merge-multiple: true
+
+      - name: Compare
+        run: python3 tests/compare_results.py results-qgis-3.36.1.json results-qgis-4.4.0.json

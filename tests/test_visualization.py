@@ -1,7 +1,6 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from qscat.core.compat import FieldType
 from qgis.core import (
     QgsFeature,
     QgsField,
@@ -10,6 +9,7 @@ from qgis.core import (
 )
 from qgis.testing import start_app
 
+from qscat.core.compat import FieldType
 from qscat.core.constants import AreaChangeField, Statistic, Trend
 from qscat.core.tabs.visualization import apply_area_colors, apply_color_ramp
 

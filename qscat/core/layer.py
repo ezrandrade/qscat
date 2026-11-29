@@ -3,7 +3,6 @@
 
 import json
 
-from qscat.core.compat import FieldType
 from qgis.core import (
     QgsFeature,
     QgsField,
@@ -13,6 +12,7 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
+from qscat.core.compat import FieldType
 from qscat.core.utils.date import convert_to_decimal_year, datetime_now
 
 

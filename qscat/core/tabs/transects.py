@@ -5,7 +5,6 @@ import math
 import time
 
 import numpy as np
-from qscat.core.compat import FieldType
 from qgis.core import (
     Qgis,
     QgsGeometry,
@@ -15,6 +14,7 @@ from qgis.core import (
     QgsProject,
 )
 
+from qscat.core.compat import FieldType
 from qscat.core.inputs import Inputs
 from qscat.core.layer import create_add_layer, load_all_baselines
 from qscat.core.messages import display_message

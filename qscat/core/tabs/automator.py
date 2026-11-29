@@ -1,9 +1,9 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from qscat.core.compat import FieldType
 from qgis.core import Qgis, QgsField, QgsGeometry, QgsWkbTypes
 
+from qscat.core.compat import FieldType
 from qscat.core.layer import create_add_layer
 from qscat.core.messages import display_message
 from qscat.core.utils.layer import is_field_in_layer

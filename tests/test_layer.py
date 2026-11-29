@@ -1,7 +1,7 @@
-from qscat.core.compat import FieldType
 from qgis.core import QgsGeometry, QgsPointXY, QgsProject, QgsWkbTypes
 from qgis.testing import start_app
 
+from qscat.core.compat import FieldType
 from qscat.core.layer import create_add_layer
 
 start_app()

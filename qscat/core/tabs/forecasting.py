@@ -6,7 +6,6 @@ import math
 import time
 
 import numpy as np
-from qscat.core.compat import FieldType
 from qgis.core import (
     Qgis,
     QgsApplication,
@@ -18,6 +17,7 @@ from qgis.core import (
 from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.utils import iface
 
+from qscat.core.compat import FieldType
 from qscat.core.inputs import Inputs
 from qscat.core.intersections import load_all_years_intersections
 from qscat.core.layer import create_add_layer, load_shorelines, load_transects
