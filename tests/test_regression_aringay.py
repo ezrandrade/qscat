@@ -3,9 +3,11 @@
 
 """End-to-end numerical regression on the Aringay research dataset.
 
-Runs transect casting, transect-shoreline intersections and all shoreline
-change statistics (SCE, NSM, EPR, LRR, WLR) on
-data/research/aringay-sfc-shoreline-baseline.zip, without the GUI.
+Runs, without the GUI, on data/research/aringay-sfc-shoreline-baseline.zip:
+transect casting, transect-shoreline intersections, all shoreline change
+statistics (SCE, NSM, EPR, LRR, WLR), area change (from the NSM layer, on a
+polygon enclosing all transects) and Kalman filter forecasting (10 and 20
+years).
 
 If the environment variable QSCAT_RESULTS_OUT is set, the results are
 written there as JSON. CI runs this test on QGIS 3 and QGIS 4 and compares
@@ -18,12 +20,13 @@ import math
 import os
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from qgis.core import (
     QgsFeature,
     QgsField,
+    QgsGeometry,
     QgsProject,
     QgsVectorLayer,
 )
@@ -34,6 +37,8 @@ from qscat.core.compat import FieldType
 from qscat.core.constants import Statistic
 from qscat.core.intersections import load_all_years_intersections
 from qscat.core.layer import load_shorelines, load_transects
+from qscat.core.tabs.area_change.main import compute_area_change_stats
+from qscat.core.tabs.forecasting import ForecastTimePeriods, GetForecastTask
 from qscat.core.tabs.shoreline_change import (
     GetTransectsIntersectionsTask,
     ShorelineChange,
@@ -65,6 +70,10 @@ TRANSECTS_INPUTS = {
 }
 CONFIDENCE_INTERVAL = 99.7
 DEFAULT_DATA_UNC = 15.0
+FORECAST_PERIODS = [ForecastTimePeriods.TEN_YEARS, ForecastTimePeriods.TWENTY_YEARS]
+# Margin (m) of the area change polygon around the bounding box of the
+# clipped NSM transects
+AREA_POLYGON_MARGIN = 100.0
 
 
 @pytest.fixture(scope="module")
@@ -130,6 +139,8 @@ def shoreline_change_inputs(shorelines_layer):
         "is_choose_by_placement_seaward": False,
         "is_choose_by_placement_landward": False,
         "selected_stats": STATS,
+        "oldest_date": oldest,
+        "newest_date": newest,
         "oldest_year": oldest_year,
         "newest_year": newest_year,
         "confidence_interval": CONFIDENCE_INTERVAL,
@@ -207,6 +218,16 @@ def run_pipeline(data_dir, baseline_name):
         )
         names = [f["name"] for f in sc.fields[stat]]
         stats[stat] = [dict(zip(names, row)) for row in values]
+        if stat == Statistic.NSM:
+            nsm_values, nsm_geoms = values, _geoms
+
+    area_change = run_area_change(
+        sc, shorelines_layer, nsm_values, nsm_geoms, baseline_name
+    )
+    forecasting = {
+        str(period): run_forecasting(period, all_years_intersections, sc_inputs)
+        for period in FORECAST_PERIODS
+    }
 
     return {
         "transects": [
@@ -224,6 +245,90 @@ def run_pipeline(data_dir, baseline_name):
             for yi in all_years_intersections
         ],
         "stats": stats,
+        "area_change": area_change,
+        "forecasting": forecasting,
+    }
+
+
+def added_layers(action):
+    """Run action() and return the layers it added to the project."""
+    before = set(QgsProject.instance().mapLayers())
+    action()
+    return [
+        layer
+        for layer_id, layer in QgsProject.instance().mapLayers().items()
+        if layer_id not in before
+    ]
+
+
+def run_area_change(sc, shorelines_layer, nsm_values, nsm_geoms, baseline_name):
+    """Area change from the NSM layer, as the Area Change tab does.
+
+    compute_area_change_stats() reads everything from the dock widget, so a
+    mock dock widget hands it the real layers.
+    """
+    (nsm_layer,) = added_layers(
+        lambda: sc.add_shoreline_change_stat_layer(
+            Statistic.NSM, nsm_values, nsm_geoms, sc.fields[Statistic.NSM]
+        )
+    )
+
+    extent = QgsGeometry.unaryUnion(nsm_geoms).boundingBox()
+    extent.grow(AREA_POLYGON_MARGIN)
+    polygon_layer = QgsVectorLayer(
+        f"Polygon?crs={nsm_layer.crs().authid()}", f"{baseline_name}_polygon", "memory"
+    )
+    if not polygon_layer.crs().isValid():
+        polygon_layer.setCrs(nsm_layer.crs())
+    polygon_layer.dataProvider().addAttributes([QgsField("name", FieldType.String)])
+    polygon_layer.updateFields()
+    feat = QgsFeature(polygon_layer.fields())
+    feat.setGeometry(QgsGeometry.fromRect(extent))
+    feat.setAttributes(["Area 1"])
+    polygon_layer.dataProvider().addFeature(feat)
+
+    qdw = MagicMock()
+    qdw.qmlcb_area_change_polygon_layer.currentLayer.return_value = polygon_layer
+    qdw.qmlcb_area_change_stat_layer.currentLayer.return_value = nsm_layer
+    qdw.qmlcb_shorelines_layer.currentLayer.return_value = shorelines_layer
+    qdw.qfcb_shorelines_date_field.currentField.return_value = "date"
+    qdw.cb_enable_report_generation.isChecked.return_value = False
+
+    (area_layer,) = added_layers(lambda: compute_area_change_stats(qdw))
+
+    names = area_layer.fields().names()
+    rows = []
+    for f in area_layer.getFeatures():
+        row = dict(zip(names, f.attributes()))
+        geom = f.geometry()
+        centroid = geom.centroid().asPoint()
+        # Unrounded geometry values, in addition to QSCAT's rounded fields
+        row["_geom_area"] = geom.area()
+        row["_centroid"] = [centroid.x(), centroid.y()]
+        rows.append(row)
+    return rows
+
+
+def run_forecasting(period, all_years_intersections, sc_inputs):
+    """Kalman filter forecast, as the Forecasting tab does."""
+    task = GetForecastTask(
+        period,
+        all_years_intersections,
+        sc_inputs["years_uncs"],
+        sc_inputs["confidence_interval"],
+    )
+    assert task.run(), f"Forecast task failed: {task.exception}"
+    return {
+        "year": task.forecasted_year,
+        "distances": task.forecasted_distances,
+        "uncertainties": task.forecasted_uncs,
+        "points": [
+            [g.asPoint().x(), g.asPoint().y()] for g in task.forecasted_points_geom
+        ],
+        "unc_points": [
+            [g.asPoint().x(), g.asPoint().y()]
+            for g in task.forecasted_points_unc_geom
+        ],
     }
 
 
@@ -250,8 +355,18 @@ def test_regression_aringay(data_dir):
                 for value in row.values():
                     if isinstance(value, float):
                         assert math.isfinite(value)
+        assert len(out["area_change"]) > 0, f"No area change polygons ({name})"
+        assert {r["area_trend"] for r in out["area_change"]} <= {
+            "accreting",
+            "eroding",
+            "stable",
+        }
+        for period, fc in out["forecasting"].items():
+            assert len(fc["distances"]) == len(out["intersections"])
+            assert len(fc["unc_points"]) == 2 * len(fc["distances"])
+            assert all(math.isfinite(d) for d in fc["distances"])
         results["baselines"][name] = out
 
     out_path = os.environ.get("QSCAT_RESULTS_OUT")
     if out_path:
-        Path(out_path).write_text(json.dumps(results, indent=1, sort_keys=True))
+        Path(out_path).write_text(json.dumps(results, indent=1, sort_keys=True, default=str))
