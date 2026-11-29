@@ -1,8 +1,8 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QCheckBox, QComboBox, QLineEdit, QRadioButton
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtWidgets import QCheckBox, QComboBox, QLineEdit, QRadioButton
 from qgis.core import Qgis, QgsProject
 from qgis.gui import (
     QgsDoubleSpinBox,
@@ -112,7 +112,7 @@ class Settings:
             elif isinstance(widget, QgsFieldComboBox):
                 widget.setField(value)
             elif isinstance(widget, QComboBox):
-                #i = widget.findText(value, Qt.MatchExactly)
+                #i = widget.findText(value, Qt.MatchFlag.MatchExactly)
                 #widget.setCurrentIndex(i)
                 widget.setCurrentIndex(value)
             elif isinstance(widget, QgsFileWidget):

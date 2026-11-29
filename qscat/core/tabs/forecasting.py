@@ -6,7 +6,7 @@ import math
 import time
 
 import numpy as np
-from PyQt5.QtCore import QVariant
+from qscat.core.compat import FieldType
 from qgis.core import (
     Qgis,
     QgsApplication,
@@ -221,9 +221,9 @@ def get_forecast_task_state_changed(qdw, start_time):
 
         # Forecasted polygon
         # unc_fields = [
-        #     {"name": "period", "type": QVariant.Int},
-        #     {"name": "year", "type": QVariant.Double},
-        #     {"name": "area", "type": QVariant.Double},
+        #     {"name": "period", "type": FieldType.Int},
+        #     {"name": "year", "type": FieldType.Double},
+        #     {"name": "area", "type": FieldType.Double},
         # ]
         # unc_values = [
         #     [task.forecast_length, task.forecasted_year, forecasted_unc_polygon.area()]
@@ -240,9 +240,9 @@ def get_forecast_task_state_changed(qdw, start_time):
         # Forecasted line
         # forecasted_line = QgsGeometry.fromPolylineXY(task.forecasted_points_line)
         # line_fields = [
-        #     {"name": "period", "type": QVariant.Int},
-        #     {"name": "year", "type": QVariant.Double},
-        #     {"name": "length", "type": QVariant.Double},
+        #     {"name": "period", "type": FieldType.Int},
+        #     {"name": "year", "type": FieldType.Double},
+        #     {"name": "length", "type": FieldType.Double},
         # ]
         # line_values = [
         #     [task.forecast_length, task.forecasted_year, forecasted_line.length()]
@@ -259,8 +259,8 @@ def get_forecast_task_state_changed(qdw, start_time):
 
         # Forecasted uncertainty points
         point_unc_fields = [
-            {"name": "period", "type": QVariant.Int},
-            {"name": "year", "type": QVariant.Double},
+            {"name": "period", "type": FieldType.Int},
+            {"name": "year", "type": FieldType.Double},
         ]
 
         point_unc_values = []
@@ -279,12 +279,12 @@ def get_forecast_task_state_changed(qdw, start_time):
 
         # Forecasted points
         point_fields = [
-            {"name": "period", "type": QVariant.Int},
-            {"name": "year", "type": QVariant.Double},
-            {"name": "distance", "type": QVariant.Double},
-            {"name": "uncertainty", "type": QVariant.Double},
-            {"name": "intersect_x", "type": QVariant.Double},
-            {"name": "intersect_y", "type": QVariant.Double},
+            {"name": "period", "type": FieldType.Int},
+            {"name": "year", "type": FieldType.Double},
+            {"name": "distance", "type": FieldType.Double},
+            {"name": "uncertainty", "type": FieldType.Double},
+            {"name": "intersect_x", "type": FieldType.Double},
+            {"name": "intersect_y", "type": FieldType.Double},
         ]
 
         point_values = []

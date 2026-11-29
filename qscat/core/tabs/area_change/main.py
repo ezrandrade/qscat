@@ -1,7 +1,7 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtCore import QVariant
+from qscat.core.compat import FieldType
 from qgis.core import QgsGeometry
 
 from qscat.core.constants import AreaChangeField, Trend
@@ -187,7 +187,7 @@ def compute_area_change_stats(qdw):
                     #     'LineString',
                     #     [new_newest_shoreline],
                     #     'shoreline - parts by parts',
-                    #     [{'name': 'type', 'type': QVariant.String}],
+                    #     [{'name': 'type', 'type': FieldType.String}],
                     #     [['newest']]
                     # )
             polygon_areas_stats.append(polygons)
@@ -282,16 +282,16 @@ def compute_area_change_stats(qdw):
     )
 
     layer_fields = [
-        {"name": "area", "type": QVariant.Double},
-        {"name": "area_percent", "type": QVariant.Double},
-        {"name": AreaChangeField.TREND, "type": QVariant.String},
-        {"name": "newest_shoreline_length", "type": QVariant.Double},
-        {"name": "newest_shoreline_length_percent", "type": QVariant.Double},
-        {"name": "oldest_shoreline_length", "type": QVariant.Double},
-        {"name": "oldest_shoreline_length_percent", "type": QVariant.Double},
-        {"name": "avg_shoreline_length", "type": QVariant.Double},
-        {"name": "mean_shoreline_displacement", "type": QVariant.Double},
-        {"name": "name", "type": QVariant.String},
+        {"name": "area", "type": FieldType.Double},
+        {"name": "area_percent", "type": FieldType.Double},
+        {"name": AreaChangeField.TREND, "type": FieldType.String},
+        {"name": "newest_shoreline_length", "type": FieldType.Double},
+        {"name": "newest_shoreline_length_percent", "type": FieldType.Double},
+        {"name": "oldest_shoreline_length", "type": FieldType.Double},
+        {"name": "oldest_shoreline_length_percent", "type": FieldType.Double},
+        {"name": "avg_shoreline_length", "type": FieldType.Double},
+        {"name": "mean_shoreline_displacement", "type": FieldType.Double},
+        {"name": "name", "type": FieldType.String},
     ]
     layer_values = []
 
@@ -588,14 +588,14 @@ def compute_area_change_stats(qdw):
     #     'LineString',
     #     [interest_newest_shorelines],
     #     'Area - interest newest shorelines',
-    #     [{'name': 'type', 'type': QVariant.String}],
+    #     [{'name': 'type', 'type': FieldType.String}],
     #     [['newest']]
     # )
     # interest_oldest_shorelines = add_layer(
     #     'LineString',
     #     [interest_oldest_shorelines],
     #     'Area - interest oldest shorelines',
-    #     [{'name': 'type', 'type': QVariant.String}],
+    #     [{'name': 'type', 'type': FieldType.String}],
     #     [['oldest']]
     # )
     apply_area_colors(polygon_layer)

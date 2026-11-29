@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- QGIS 4 (Qt6) support. QSCAT now declares `qgisMaximumVersion=4.99` and keeps working on QGIS 3.22+.
+
+### Changed
+
+- Replaced direct `PyQt5` imports with `qgis.PyQt`.
+- Field types now come from `qscat.core.compat.FieldType` (`QMetaType.Type` on QGIS 3.38+, `QVariant.Type` on older versions).
+- Qt enums use their scoped names (e.g. `Qt.MatchFlag.MatchExactly`, `QMessageBox.StandardButton.Ok`), and `exec_()` became `exec()`.
+- `QAction` is imported from `QtGui` on Qt6, falling back to `QtWidgets` on Qt5.
+- The `ShowDirsOnly` option of the summary reports folder widget is set in Python, because `pyuic6` cannot convert it from the `.ui` file.
+
 ## [0.5.0] - 2026-11-20
 
 ### Fixed

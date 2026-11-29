@@ -5,7 +5,7 @@ import math
 import time
 
 import numpy as np
-from PyQt5.QtCore import QVariant
+from qscat.core.compat import FieldType
 from qgis.core import (
     Qgis,
     QgsApplication,
@@ -93,37 +93,37 @@ class ShorelineChange:
         # Layer fields
         self.fields = {
             Statistic.SCE: [
-                {"name": "SCE", "type": QVariant.Double},
-                {"name": "SCE_highest_unc", "type": QVariant.Double},
-                {"name": "SCE_trend", "type": QVariant.String},
-                {"name": "SCE_closest_year", "type": QVariant.Int},
-                {"name": "SCE_farthest_year", "type": QVariant.Int},
+                {"name": "SCE", "type": FieldType.Double},
+                {"name": "SCE_highest_unc", "type": FieldType.Double},
+                {"name": "SCE_trend", "type": FieldType.String},
+                {"name": "SCE_closest_year", "type": FieldType.Int},
+                {"name": "SCE_farthest_year", "type": FieldType.Int},
             ],
             Statistic.NSM: [
-                {"name": "NSM", "type": QVariant.Double},
-                {"name": "NSM_highest_unc", "type": QVariant.Double},
-                {"name": "NSM_trend", "type": QVariant.String},
-                # {'name': 'NSM_full_transect_point1_x', 'type': QVariant.Double},
-                # {'name': 'NSM_full_transect_point1_y', 'type': QVariant.Double},
-                # {'name': 'NSM_full_transect_point2_x', 'type': QVariant.Double},
-                # {'name': 'NSM_full_transect_point2_y', 'type': QVariant.Double},
+                {"name": "NSM", "type": FieldType.Double},
+                {"name": "NSM_highest_unc", "type": FieldType.Double},
+                {"name": "NSM_trend", "type": FieldType.String},
+                # {'name': 'NSM_full_transect_point1_x', 'type': FieldType.Double},
+                # {'name': 'NSM_full_transect_point1_y', 'type': FieldType.Double},
+                # {'name': 'NSM_full_transect_point2_x', 'type': FieldType.Double},
+                # {'name': 'NSM_full_transect_point2_y', 'type': FieldType.Double},
             ],
             Statistic.EPR: [
-                {"name": "EPR", "type": QVariant.Double},
-                {"name": "EPR_unc", "type": QVariant.Double},
-                {"name": "EPR_trend", "type": QVariant.String},
+                {"name": "EPR", "type": FieldType.Double},
+                {"name": "EPR_unc", "type": FieldType.Double},
+                {"name": "EPR_trend", "type": FieldType.String},
             ],
             Statistic.LRR: [
-                {"name": "LRR", "type": QVariant.Double},
-                {"name": "LR2", "type": QVariant.Double},
-                {"name": "LSE", "type": QVariant.Double},
-                {"name": "LCI", "type": QVariant.Double},
+                {"name": "LRR", "type": FieldType.Double},
+                {"name": "LR2", "type": FieldType.Double},
+                {"name": "LSE", "type": FieldType.Double},
+                {"name": "LCI", "type": FieldType.Double},
             ],
             Statistic.WLR: [
-                {"name": "WLR", "type": QVariant.Double},
-                {"name": "WR2", "type": QVariant.Double},
-                {"name": "WSE", "type": QVariant.Double},
-                {"name": "WCI", "type": QVariant.Double},
+                {"name": "WLR", "type": FieldType.Double},
+                {"name": "WR2", "type": FieldType.Double},
+                {"name": "WSE", "type": FieldType.Double},
+                {"name": "WCI", "type": FieldType.Double},
             ],
         }
 
