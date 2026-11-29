@@ -39,7 +39,8 @@ jobs:
             # draco pinned: QGIS 3.36.1 links libdraco.so.9 (draco 1.5.7)
             extra: "python=3.10 draco=1.5.7"
           - qgis: "4.2.3"
-            extra: ""
+            # conda-forge qgis 4.2.3 also links libdraco.so.9
+            extra: "draco=1.5.7"
           - qgis: "4.4.0"
             extra: ""
     defaults:
