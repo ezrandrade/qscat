@@ -150,36 +150,30 @@ def extract_area_polygon(shoreline1, shoreline2, transect1, transect2):
         # not finding an intersection
         # for 1 element on a cluster fix
         EPSILON = 1e-8
-        interest_shoreline1 = None
         for shoreline in shoreline1.asMultiPolyline():
             shoreline_geom = QgsGeometry.fromPolylineXY(shoreline)
             shoreline_geom = shoreline_geom.extendLine(EPSILON, EPSILON)
             if shoreline_geom.intersects(extended_transect1):
-                interest_shoreline1 = get_part_between_first_two_crossings(
-                    shoreline_geom, combined_transects
-                )
+                divided_shoreline1 = shoreline_geom.difference(
+                    combined_transects
+                )  # .asMultiPolyline()[1]
 
-        interest_shoreline2 = None
         for shoreline in shoreline2.asMultiPolyline():
             shoreline_geom = QgsGeometry.fromPolylineXY(shoreline)
             shoreline_geom = shoreline_geom.extendLine(EPSILON, EPSILON)
             if shoreline_geom.intersects(extended_transect1):
-                interest_shoreline2 = get_part_between_first_two_crossings(
-                    shoreline_geom, combined_transects
-                )
+                divided_shoreline2 = shoreline_geom.difference(
+                    combined_transects
+                )  # .asMultiPolyline()[1]
 
-        if not interest_shoreline1 or not interest_shoreline2:
-            return None
+        # get second part of divided shoreline
+        interest_shoreline1 = divided_shoreline1.asMultiPolyline()[1]
+        interest_shoreline2 = divided_shoreline2.asMultiPolyline()[1]
 
-        # Orient shoreline 1 to end, and shoreline 2 to start, at transect 1.
-        # Compare distances, not exact equality: the part ends are
-        # interpolated, so they can differ from the intersection points by
-        # floating point noise.
-        p1 = shoreline1_transect1_intersection
-        if p1.distance(interest_shoreline1[-1]) > p1.distance(interest_shoreline1[0]):
+        # reverse if needed
+        if shoreline1_transect1_intersection != interest_shoreline1[-1]:
             interest_shoreline1.reverse()
-        p2 = shoreline2_transect1_intersection
-        if p2.distance(interest_shoreline2[0]) > p2.distance(interest_shoreline2[-1]):
+        if shoreline2_transect1_intersection != interest_shoreline2[0]:
             interest_shoreline2.reverse()
 
         # Connect line strings as one line string

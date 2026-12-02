@@ -6,7 +6,7 @@ name: QGIS versions
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main, staging, exp/old-area-change-3.44.15]
     paths:
       - "qscat/**"
       - "tests/**"
@@ -41,6 +41,9 @@ jobs:
             # qgis 3.44.15 links libdraco.so.9 (draco 1.5.7); draco 1.5.9 breaks it
             extra: "python=3.12 draco=1.5.7"
             # LTR builds of QGIS 3.44 are published under the qgis_ltr label
+            channels: "conda-forge/label/qgis_ltr conda-forge"
+          - qgis: "3.44.14"
+            extra: "python=3.12 draco=1.5.7"
             channels: "conda-forge/label/qgis_ltr conda-forge"
           - qgis: "4.2.3"
             # conda-forge qgis 4.2.3 links libdraco.so.9
