@@ -3,9 +3,13 @@
 
 from pathlib import Path
 
-from PyQt5.QtCore import Qt
+from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+
+try:  # Qt6 (QGIS 4): QAction lives in QtGui
+    from qgis.PyQt.QtGui import QAction
+except ImportError:  # Qt5 (QGIS 3)
+    from qgis.PyQt.QtWidgets import QAction
 
 from qscat.core.settings import Settings
 from qscat.core.tabs.area_change.main import compute_area_change_stats
@@ -66,7 +70,7 @@ class QscatPlugin:
 
     def run(self, test=False):
         self.dw = QscatDockWidget()
-        self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dw)
+        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dw)
         self.dw.setWindowTitle("QSCAT")
         self.dw.show()
         self.dw.tw_qscat.setStyleSheet("QTabWidget::tab { text-align: left; }")

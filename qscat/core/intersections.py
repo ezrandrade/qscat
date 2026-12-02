@@ -1,9 +1,9 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtCore import QVariant
 from qgis.core import QgsGeometry, QgsWkbTypes
 
+from qscat.core.compat import FieldType
 from qscat.core.layer import create_add_layer
 
 
@@ -86,13 +86,13 @@ def load_all_years_intersections(transects_intersects):
 
 def add_intersections_layer(transects_intersects, baseline_params):
     fields = [
-        {"name": "transect_id", "type": QVariant.Int},
-        {"name": "shoreline_id", "type": QVariant.Int},
-        {"name": "shoreline_year", "type": QVariant.Double},
-        {"name": "shoreline_unc", "type": QVariant.Double},
-        {"name": "distance", "type": QVariant.Double},
-        {"name": "intersect_x", "type": QVariant.Double},
-        {"name": "intersect_y", "type": QVariant.Double},
+        {"name": "transect_id", "type": FieldType.Int},
+        {"name": "shoreline_id", "type": FieldType.Int},
+        {"name": "shoreline_year", "type": FieldType.Double},
+        {"name": "shoreline_unc", "type": FieldType.Double},
+        {"name": "distance", "type": FieldType.Double},
+        {"name": "intersect_x", "type": FieldType.Double},
+        {"name": "intersect_y", "type": FieldType.Double},
     ]
     geometries = []
     values = []

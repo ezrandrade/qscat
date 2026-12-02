@@ -1,9 +1,9 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtCore import QVariant
 from qgis.core import Qgis, QgsField, QgsGeometry, QgsWkbTypes
 
+from qscat.core.compat import FieldType
 from qscat.core.layer import create_add_layer
 from qscat.core.messages import display_message
 from qscat.core.utils.layer import is_field_in_layer
@@ -105,7 +105,7 @@ def automate_shoreline_field(
                 Qgis.Critical,
             )
         else:
-            attributes.append(QgsField(date_field, QVariant.String))
+            attributes.append(QgsField(date_field, FieldType.String))
             display_message(
                 f"<b>{date_field}</b> added!",
                 Qgis.Success,
@@ -117,7 +117,7 @@ def automate_shoreline_field(
                 Qgis.Critical,
             )
         else:
-            attributes.append(QgsField(unc_field, QVariant.Double))
+            attributes.append(QgsField(unc_field, FieldType.Double))
             display_message(
                 f"<b>{unc_field}</b> added!",
                 Qgis.Success,
@@ -160,7 +160,7 @@ def automate_baseline_field(
                 Qgis.Critical,
             )
         else:
-            attributes.append(QgsField(placement_field, QVariant.String))
+            attributes.append(QgsField(placement_field, FieldType.String))
             display_message(
                 f"<b>{placement_field}</b> added!",
                 Qgis.Success,
@@ -173,7 +173,7 @@ def automate_baseline_field(
                 Qgis.Critical,
             )
         else:
-            attributes.append(QgsField(orientation_field, QVariant.String))
+            attributes.append(QgsField(orientation_field, FieldType.String))
             display_message(
                 f"<b>{orientation_field}</b> added!",
                 Qgis.Success,
@@ -186,7 +186,7 @@ def automate_baseline_field(
                 Qgis.Critical,
             )
         else:
-            attributes.append(QgsField(length_field, QVariant.Int))
+            attributes.append(QgsField(length_field, FieldType.Int))
             display_message(
                 f"<b>{length_field}</b> added!",
                 Qgis.Success,
@@ -199,7 +199,7 @@ def automate_baseline_field(
                 Qgis.Critical,
             )
         else:
-            attributes.append(QgsField(smoothing_field, QVariant.Int))
+            attributes.append(QgsField(smoothing_field, FieldType.Int))
             display_message(
                 f"<b>{smoothing_field}</b> added!",
                 Qgis.Success,
@@ -236,7 +236,7 @@ def automate_baseline_buffer(layer, distance):
         destMultipart=True,
     )
 
-    fields = [{"name": "distance", "type": QVariant.Int}]
+    fields = [{"name": "distance", "type": FieldType.Int}]
     values = [[distance]]
 
     layer = create_add_layer(
