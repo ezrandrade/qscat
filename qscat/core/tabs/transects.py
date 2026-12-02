@@ -5,7 +5,6 @@ import math
 import time
 
 import numpy as np
-from PyQt5.QtCore import QVariant
 from qgis.core import (
     Qgis,
     QgsGeometry,
@@ -15,6 +14,7 @@ from qgis.core import (
     QgsProject,
 )
 
+from qscat.core.compat import FieldType
 from qscat.core.inputs import Inputs
 from qscat.core.layer import create_add_layer, load_all_baselines
 from qscat.core.messages import display_message
@@ -151,7 +151,7 @@ def cast_transects(
     angles = [a for angles in all_angles for a in angles]
 
     # Add transects layer
-    fields = [{"name": "angle", "type": QVariant.Double}]
+    fields = [{"name": "angle", "type": FieldType.Double}]
     values = [[a] for a in angles]
     transects_layer = create_add_layer(
         geometry="LineString",

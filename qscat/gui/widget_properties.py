@@ -4,6 +4,7 @@
 import os
 
 from qgis.core import QgsFieldProxyModel, QgsMapLayerProxyModel, QgsSettings
+from qgis.PyQt.QtWidgets import QFileDialog
 
 from qscat.core.utils.plugin import get_metadata_version
 
@@ -142,6 +143,9 @@ class WidgetProperties:
         )
         os.makedirs(summary_reports_dir, exist_ok=True)
         self.qdw.qfw_report_save_location.setFilePath(summary_reports_dir)
+        # Set here instead of in the .ui file: pyuic6 emits the unscoped
+        # QFileDialog.ShowDirsOnly, which does not exist in PyQt6.
+        self.qdw.qfw_report_save_location.setOptions(QFileDialog.Option.ShowDirsOnly)
 
     def set_help(self):
         """Set the widget properties of the Help Tab."""

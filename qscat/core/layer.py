@@ -1,7 +1,6 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtCore import QVariant
 from qgis.core import (
     QgsFeature,
     QgsField,
@@ -11,6 +10,7 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
+from qscat.core.compat import FieldType
 from qscat.core.utils.date import convert_to_decimal_year, datetime_now
 
 
@@ -46,8 +46,8 @@ def create_add_layer(
             'test_layer',
             'EPSG:4326',
             [
-                {'name': 'field1', 'type':  QVariant.Double},
-                {'name': 'field2', 'type':  QVariant.Double},
+                {'name': 'field1', 'type':  FieldType.Double},
+                {'name': 'field2', 'type':  FieldType.Double},
             ],
             [
                 [1.0, 2.0],
@@ -67,7 +67,7 @@ def create_add_layer(
     fields_with_id = []
 
     # Add fix id field
-    fields_with_id.append(QgsField("id", QVariant.Int))
+    fields_with_id.append(QgsField("id", FieldType.Int))
 
     ## Add custom fields
     for field in fields:
