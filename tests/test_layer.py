@@ -1,7 +1,7 @@
-from PyQt5.QtCore import QVariant
 from qgis.core import QgsGeometry, QgsPointXY, QgsProject, QgsWkbTypes
 from qgis.testing import start_app
 
+from qscat.core.compat import FieldType
 from qscat.core.layer import create_add_layer
 
 start_app()
@@ -30,8 +30,8 @@ def test_create_add_layer():
     ]
     name = "test_layer"
     fields = [
-        {"name": "field1", "type": QVariant.Double},
-        {"name": "field2", "type": QVariant.Double},
+        {"name": "field1", "type": FieldType.Double},
+        {"name": "field2", "type": FieldType.Double},
     ]
     values = [
         [1.0, 2.0],

@@ -1,7 +1,6 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtGui import QColor
 from qgis.core import (
     QgsApplication,
     QgsLineSymbol,
@@ -11,6 +10,7 @@ from qgis.core import (
     QgsSingleSymbolRenderer,
     QgsSvgMarkerSymbolLayer,
 )
+from qgis.PyQt.QtGui import QColor
 
 from qscat.core.utils.plugin import get_plugin_dir
 

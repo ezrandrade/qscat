@@ -1,7 +1,6 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtWidgets import QCheckBox, QComboBox, QLineEdit, QRadioButton
 from qgis.core import Qgis, QgsProject
 from qgis.gui import (
     QgsDoubleSpinBox,
@@ -10,6 +9,7 @@ from qgis.gui import (
     QgsMapLayerComboBox,
     QgsSpinBox,
 )
+from qgis.PyQt.QtWidgets import QCheckBox, QComboBox, QLineEdit, QRadioButton
 
 from qscat.core.inputs import Inputs
 from qscat.core.messages import display_message
@@ -111,7 +111,7 @@ class Settings:
             elif isinstance(widget, QgsFieldComboBox):
                 widget.setField(value)
             elif isinstance(widget, QComboBox):
-                # i = widget.findText(value, Qt.MatchExactly)
+                # i = widget.findText(value, Qt.MatchFlag.MatchExactly)
                 # widget.setCurrentIndex(i)
                 widget.setCurrentIndex(value)
             elif isinstance(widget, QgsFileWidget):
