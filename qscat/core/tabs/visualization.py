@@ -1,7 +1,6 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtGui import QColor
 from qgis.core import (
     QgsCategorizedSymbolRenderer,
     QgsClassificationEqualInterval,
@@ -17,6 +16,7 @@ from qgis.core import (
     QgsStyle,
     QgsSymbol,
 )
+from qgis.PyQt.QtGui import QColor
 
 from qscat.core.constants import AreaChangeField, Statistic, Trend
 from qscat.core.inputs import Inputs

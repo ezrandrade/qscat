@@ -3,9 +3,10 @@
 
 import packaging.version
 import requests
-from PyQt5.QtCore import Qt, QUrl
-from PyQt5.QtGui import QDesktopServices
-from PyQt5.QtWidgets import (
+from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsSettings, QgsTask
+from qgis.PyQt.QtCore import Qt, QUrl
+from qgis.PyQt.QtGui import QDesktopServices
+from qgis.PyQt.QtWidgets import (
     QDialog,
     QHBoxLayout,
     QMessageBox,
@@ -14,7 +15,6 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsSettings, QgsTask
 from qgis.utils import iface
 
 from qscat.core.utils.date import datetime_now
@@ -340,9 +340,9 @@ def show_no_update_dialog():
     msg_box = QMessageBox()
     msg_box.setText("There are currently no updates available.")
     msg_box.setWindowTitle("QSCAT")
-    msg_box.setStandardButtons(QMessageBox.Ok)
-    msg_box.setIcon(QMessageBox.Information)
-    msg_box.exec_()
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.setIcon(QMessageBox.Icon.Information)
+    msg_box.exec()
 
 
 """
@@ -350,9 +350,9 @@ def show_update_complete_dialog():
     msg_box = QMessageBox()
     msg_box.setText("Updates are complete. Please restart QGIS.")
     msg_box.setWindowTitle("QSCAT")
-    msg_box.setStandardButtons(QMessageBox.Ok)
-    msg_box.setIcon(QMessageBox.Information)
-    msg_box.exec_()
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.setIcon(QMessageBox.Icon.Information)
+    msg_box.exec()
 
 
 def show_update_confirmation_dialog(dialog, release_zip_url):
@@ -365,11 +365,14 @@ def show_update_confirmation_dialog(dialog, release_zip_url):
                     "recommended to restart QGIS once the update is complete. "\
                     "So, please ensure that you have saved any unfinished work "\
                     "before starting the update process. Continue?")
-    msg_box.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
-    msg_box.setDefaultButton(QMessageBox.Cancel)
-    msg_box.setIcon(QMessageBox.Warning)
-    result = msg_box.exec_()
-    if result == QMessageBox.Ok:
+    msg_box.setStandardButtons(
+        QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel
+    )
+    msg_box.setDefaultButton(QMessageBox.StandardButton.Cancel)
+    msg_box.setIcon(QMessageBox.Icon.Warning)
+    msg_box.exec()
+    # exec() returns a plain int on PyQt6, so compare the clicked button
+    if msg_box.standardButton(msg_box.clickedButton()) == QMessageBox.StandardButton.Ok:
         update_plugin(release_zip_url)
         dialog.close()
 """
@@ -394,8 +397,8 @@ def show_update_details_dialog(
     text_browser.setOpenExternalLinks(True)
     text_browser.setTextInteractionFlags(
         text_browser.textInteractionFlags()
-        | Qt.LinksAccessibleByMouse
-        | Qt.LinksAccessibleByKeyboard
+        | Qt.TextInteractionFlag.LinksAccessibleByMouse
+        | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
     )
 
     update_button = QPushButton("Update (open url)")
@@ -423,4 +426,4 @@ def show_update_details_dialog(
 
     dialog.setLayout(layout)
     dialog.setFixedWidth(500)
-    dialog.exec_()
+    dialog.exec()

@@ -3,7 +3,7 @@
 
 from datetime import datetime
 
-from PyQt5.QtCore import Qt
+from qgis.PyQt.QtCore import Qt
 
 from qscat.core.inputs import Inputs
 
@@ -68,8 +68,8 @@ def update_newest_oldest_date(dates, cb_newest_date, cb_oldest_date):
     cb_oldest_date.addItems(dates)
 
     # Find the index of the oldest and newest date
-    newest_date_i = cb_newest_date.findText(newest_date, Qt.MatchExactly)
-    oldes_date_i = cb_oldest_date.findText(oldest_date, Qt.MatchExactly)
+    newest_date_i = cb_newest_date.findText(newest_date, Qt.MatchFlag.MatchExactly)
+    oldes_date_i = cb_oldest_date.findText(oldest_date, Qt.MatchFlag.MatchExactly)
 
     # Set the current index of the combo boxes
     cb_newest_date.setCurrentIndex(newest_date_i)

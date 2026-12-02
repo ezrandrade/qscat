@@ -1,7 +1,6 @@
 # Copyright (c) 2024 UP-MSI COASTER TEAM.
 # QSCAT Plugin — GPL-3.0 license
 
-from PyQt5.QtCore import QVariant
 from qgis.core import (
     QgsFeature,
     QgsField,
@@ -10,6 +9,7 @@ from qgis.core import (
 )
 from qgis.testing import start_app
 
+from qscat.core.compat import FieldType
 from qscat.core.constants import AreaChangeField, Statistic, Trend
 from qscat.core.tabs.visualization import apply_area_colors, apply_color_ramp
 
@@ -24,7 +24,7 @@ def test_apply_area_colors():
 
     # Add AreaChangeField.TREND field
     dp = layer.dataProvider()
-    dp.addAttributes([QgsField(field_name, QVariant.String)])
+    dp.addAttributes([QgsField(field_name, FieldType.String)])
     layer.updateFields()
 
     # Create features with different area trend values
@@ -56,7 +56,7 @@ def test_apply_color_ramp():
 
     # Add Statistic.NSM field
     dp = layer.dataProvider()
-    dp.addAttributes([QgsField(field_name, QVariant.Double)])
+    dp.addAttributes([QgsField(field_name, FieldType.Double)])
     layer.updateFields()
 
     # Create features with different NSM values

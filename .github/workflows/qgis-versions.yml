@@ -1,0 +1,117 @@
+# Run the test suite on QGIS 3 LTR and QGIS 4, then check that the numerical
+# results of the Aringay regression (tests/test_regression_aringay.py) are
+# the same on every version.
+
+name: QGIS versions
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - "qscat/**"
+      - "tests/**"
+      - "data/research/**"
+      - ".github/workflows/qgis-versions.yml"
+  pull_request:
+    branches: [main, staging]
+    paths:
+      - "qscat/**"
+      - "tests/**"
+      - "data/research/**"
+      - ".github/workflows/qgis-versions.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (QGIS ${{ matrix.qgis }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Reference: same QGIS 3 LTR as tests.yml
+          - qgis: "3.44.15"
+            # qgis 3.44.15 links libdraco.so.9 (draco 1.5.7); draco 1.5.9 breaks it
+            extra: "python=3.12 draco=1.5.7"
+            # LTR builds of QGIS 3.44 are published under the qgis_ltr label
+            channels: "conda-forge/label/qgis_ltr conda-forge"
+          - qgis: "4.2.3"
+            # conda-forge qgis 4.2.3 links libdraco.so.9
+            extra: "draco=1.5.7"
+            channels: "conda-forge"
+          - qgis: "4.4.0"
+            extra: ""
+            channels: "conda-forge"
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Write conda channels
+        run: |
+          {
+            echo "channels:"
+            for c in ${{ matrix.channels }}; do echo "  - $c"; done
+          } > "$RUNNER_TEMP/condarc.yml"
+          cat "$RUNNER_TEMP/condarc.yml"
+
+      - name: Set up QGIS environment
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: qgis
+          create-args: >-
+            qgis=${{ matrix.qgis }}
+            ${{ matrix.extra }}
+            pytest
+          condarc-file: ${{ runner.temp }}/condarc.yml
+          cache-environment: true
+
+      - name: QGIS, Qt and GEOS versions
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -c "from qgis.core import Qgis; from qgis.PyQt.QtCore import QT_VERSION_STR; print('QGIS', Qgis.QGIS_VERSION, '| Qt', QT_VERSION_STR, '| GEOS', Qgis.geosVersion())"
+
+      - name: PyTest
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QSCAT_RESULTS_OUT: ${{ github.workspace }}/results-qgis-${{ matrix.qgis }}.json
+        run: pytest -v -s tests/
+
+      - name: Upload regression results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-qgis-${{ matrix.qgis }}
+          path: results-qgis-${{ matrix.qgis }}.json
+          if-no-files-found: warn
+
+  compare:
+    name: compare results
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Download results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-qgis-*
+          merge-multiple: true
+
+      - name: Compare QGIS 3.44.15 vs 4.2.3
+        if: always()
+        run: python3 tests/compare_results.py results-qgis-3.44.15.json results-qgis-4.2.3.json
+
+      - name: Compare QGIS 3.44.15 vs 4.4.0
+        if: always()
+        run: python3 tests/compare_results.py results-qgis-3.44.15.json results-qgis-4.4.0.json
