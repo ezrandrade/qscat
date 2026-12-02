@@ -150,30 +150,36 @@ def extract_area_polygon(shoreline1, shoreline2, transect1, transect2):
         # not finding an intersection
         # for 1 element on a cluster fix
         EPSILON = 1e-8
+        interest_shoreline1 = None
         for shoreline in shoreline1.asMultiPolyline():
             shoreline_geom = QgsGeometry.fromPolylineXY(shoreline)
             shoreline_geom = shoreline_geom.extendLine(EPSILON, EPSILON)
             if shoreline_geom.intersects(extended_transect1):
-                divided_shoreline1 = shoreline_geom.difference(
-                    combined_transects
-                )  # .asMultiPolyline()[1]
+                interest_shoreline1 = get_part_between_first_two_crossings(
+                    shoreline_geom, combined_transects
+                )
 
+        interest_shoreline2 = None
         for shoreline in shoreline2.asMultiPolyline():
             shoreline_geom = QgsGeometry.fromPolylineXY(shoreline)
             shoreline_geom = shoreline_geom.extendLine(EPSILON, EPSILON)
             if shoreline_geom.intersects(extended_transect1):
-                divided_shoreline2 = shoreline_geom.difference(
-                    combined_transects
-                )  # .asMultiPolyline()[1]
+                interest_shoreline2 = get_part_between_first_two_crossings(
+                    shoreline_geom, combined_transects
+                )
 
-        # get second part of divided shoreline
-        interest_shoreline1 = divided_shoreline1.asMultiPolyline()[1]
-        interest_shoreline2 = divided_shoreline2.asMultiPolyline()[1]
+        if not interest_shoreline1 or not interest_shoreline2:
+            return None
 
-        # reverse if needed
-        if shoreline1_transect1_intersection != interest_shoreline1[-1]:
+        # Orient shoreline 1 to end, and shoreline 2 to start, at transect 1.
+        # Compare distances, not exact equality: the part ends are
+        # interpolated, so they can differ from the intersection points by
+        # floating point noise.
+        p1 = shoreline1_transect1_intersection
+        if p1.distance(interest_shoreline1[-1]) > p1.distance(interest_shoreline1[0]):
             interest_shoreline1.reverse()
-        if shoreline2_transect1_intersection != interest_shoreline2[0]:
+        p2 = shoreline2_transect1_intersection
+        if p2.distance(interest_shoreline2[0]) > p2.distance(interest_shoreline2[-1]):
             interest_shoreline2.reverse()
 
         # Connect line strings as one line string
@@ -198,6 +204,42 @@ def extract_area_polygon(shoreline1, shoreline2, transect1, transect2):
         print(
             "one_of_left_sub_transects_not_empty and one_of_right_sub_transects_not_empty"
         )
+
+
+def get_part_between_first_two_crossings(line, cutter):
+    """Get the part of a line between its first two crossings with a cutter.
+
+    Equivalent to ``line.difference(cutter).asMultiPolyline()[1]`` when the
+    difference keeps the line split at the crossings. Some GEOS versions
+    (e.g. the one in QGIS 4) merge the pieces back into a single LineString,
+    so the crossings are located along the line explicitly instead.
+
+    Args:
+        line (QgsGeometry): LineString
+        cutter (QgsGeometry): (Multi)LineString, e.g. two combined transects
+
+    Returns:
+        list[QgsPointXY] | None: Vertices of the part, or None if the line
+        crosses the cutter less than twice.
+    """
+    crossings = line.intersection(cutter)
+    if crossings.isEmpty():
+        return None
+    if QgsWkbTypes.flatType(crossings.wkbType()) == QgsWkbTypes.MultiPoint:
+        points = crossings.asMultiPoint()
+    elif QgsWkbTypes.flatType(crossings.wkbType()) == QgsWkbTypes.Point:
+        points = [crossings.asPoint()]
+    else:
+        return None
+
+    distances = sorted(
+        line.lineLocatePoint(QgsGeometry.fromPointXY(point)) for point in points
+    )
+    if len(distances) < 2:
+        return None
+
+    part = line.constGet().curveSubstring(distances[0], distances[1])
+    return QgsGeometry(part).asPolyline()
 
 
 def get_transect_shoreline_intersections(transect, shoreline):
